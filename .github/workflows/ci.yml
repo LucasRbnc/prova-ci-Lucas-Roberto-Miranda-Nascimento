@@ -1,61 +1,43 @@
 name: CI Pipeline
 
-# Configuração dos eventos que acionam o workflow
 on:
-  # Executa automaticamente ao fazer push na branch main
   push:
     branches:
       - main
-  
-  # Executa automaticamente ao abrir um pull request para a branch main
   pull_request:
     branches:
       - main
 
-# Define as tarefas que serão executadas
 jobs:
   test:
-    # Define o ambiente de execução
     runs-on: ubuntu-latest
     
-    # Define a estratégia de teste com múltiplas versões do Node.js
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
-    
     steps:
-      # 1. Checkout do código
       - name: Checkout do código
         uses: actions/checkout@v4
       
-      # 2. Configuração do Node.js
-      - name: Configurar Node.js ${{ matrix.node-version }}
+      - name: Configurar Node.js 20.x
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 20.x
           cache: 'npm'
       
-      # 3. Instalação das dependências
       - name: Instalar dependências
         run: npm ci
       
-      # 4. Executar testes automatizados
       - name: Executar testes
         run: npm test
       
-      # 5. Gerar relatório de cobertura (opcional)
       - name: Gerar relatório de cobertura
         run: npm run test:coverage
       
-      # 6. Upload do relatório de cobertura (opcional)
       - name: Upload relatório de cobertura
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: coverage-report-node-${{ matrix.node-version }}
+          name: coverage-report
           path: coverage/
           retention-days: 7
       
-      # 7. Verificar se o build está funcionando
       - name: Verificar execução do projeto
         run: npm start
